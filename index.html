@@ -76,6 +76,15 @@
     @keyframes score-penalty { 30% { background: #ffe0d9; color: #a43228; transform: translateX(-3px); } 65% { transform: translateX(3px); } }
     @keyframes score-pop-up { from { opacity: 0; transform: translate(-50%, 4px) scale(.8); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -28px) scale(1.08); } }
     .game-actions { display: flex; align-items: center; gap: 8px; }
+    .difficulty-picker { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+    .difficulty-picker legend { float: left; margin-right: 7px; color: var(--muted); font-size: 10px; font-weight: 800; }
+    .difficulty-options { display: flex; gap: 3px; padding: 3px; border: 1px solid #e8eee8; border-radius: 11px; background: #f5f8f4; }
+    .difficulty-button { min-height: 28px; padding: 0 8px; border: 0; border-radius: 8px; color: #607978; background: transparent; font-size: 10px; font-weight: 800; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+    .difficulty-button[aria-pressed="true"] { color: var(--deep); background: white; box-shadow: 0 1px 5px rgba(18,61,72,.14); }
+    .difficulty-button:hover:not([aria-pressed="true"]) { color: var(--ink); background: #eaf3ed; }
+    .sound-toggle { min-height: 34px; padding: 0 10px; border: 1px solid #dfe9e3; border-radius: 11px; color: var(--deep); background: #f5faf6; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .sound-toggle:hover { background: #eaf5f2; }
+    .sound-toggle[aria-pressed="false"] { color: #607978; background: #fff; }
     .reset-button { min-height: 34px; padding: 0 11px; border: 1px solid #e6d9d3; border-radius: 11px; color: #79564e; background: #fff; font-size: 11px; font-weight: 800; cursor: pointer; transition: background .15s, transform .15s; }
     .reset-button:hover { background: #fff3ef; }
     .reset-button:active { transform: scale(.96); }
@@ -171,6 +180,14 @@
     .result-icon svg { width: 43px; height: 43px; }
     .result-screen h2 { margin: 0 0 7px; color: var(--deep); font-size: 29px; letter-spacing: -.04em; }
     .result-screen p { max-width: 390px; margin: 0 0 21px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .milestone-toast { position: absolute; z-index: 9; top: 96px; left: 50%; display: flex; width: min(390px, calc(100% - 32px)); align-items: flex-start; gap: 11px; padding: 13px 16px; border: 1px solid rgba(18,61,72,.08); border-radius: 15px; color: var(--ink); background: #fff4bf; box-shadow: 0 10px 28px rgba(18,61,72,.16); opacity: 0; pointer-events: none; transform: translate(-50%, -10px); transition: opacity .2s, transform .2s; }
+    .milestone-toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .milestone-icon { flex: 0 0 auto; color: #a87400; font-size: 20px; line-height: 1; }
+    .milestone-title { font-size: 12px; font-weight: 900; }
+    .milestone-message { margin-top: 3px; color: #586e69; font-size: 11px; line-height: 1.45; }
+    .drop.fading { animation: drop-fade .6s ease-in forwards; }
+    @keyframes drop-fade { to { opacity: .25; transform: rotate(-45deg) scale(.8); } }
+    .sound-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     .confetti { position: fixed; z-index: 8; inset: 0; overflow: hidden; pointer-events: none; }
     .confetti-piece { position: absolute; top: -14px; display: block; width: var(--piece-width); height: var(--piece-height); border-radius: 2px; background: var(--piece-color); opacity: .95; animation: confetti-fall var(--fall-duration) cubic-bezier(.2,.7,.3,1) var(--fall-delay) forwards; }
     @keyframes confetti-fall { to { transform: translate3d(var(--piece-drift), 540px, 0) rotate(var(--piece-spin)); opacity: .15; } }
@@ -190,7 +207,11 @@
       .intro p { font-size: 13px; }
       .game-card { min-height: 0; border-radius: 20px; }
       .game-head { flex-wrap: wrap; padding: 13px 15px; }
-      .game-actions { width: 100%; justify-content: flex-end; }
+      .game-actions { width: 100%; flex-wrap: wrap; justify-content: space-between; }
+      .difficulty-picker { flex: 1 1 100%; justify-content: space-between; }
+      .difficulty-picker legend { margin-right: 0; }
+      .difficulty-options { gap: 1px; }
+      .difficulty-button { padding: 0 7px; }
       .reset-button { min-height: 32px; }
       .game-body { min-height: 0; padding: 15px; }
       .collect-layout { grid-template-columns: minmax(0, 1fr) 112px; gap: 10px; }
@@ -199,6 +220,8 @@
       .can-wrap { width: 74px; height: 108px; }
       .field-hint { font-size: 10px; }
       .drop { width: 43px; height: 49px; }
+      .field-hint { font-size: 9px; }
+      .obstacle-hint { top: 31px; right: auto; left: 12px; font-size: 9px; }
       .collect-footer { align-items: flex-start; font-size: 11px; }
       .pipe-intro { align-items: flex-start; }
       .board-row { gap: 5px; }
@@ -253,6 +276,15 @@
             <span class="score-stat"><span aria-hidden="true">🛢</span><span class="score-total" id="total-cans">0</span></span>
           </div>
           <div class="game-actions">
+            <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true">Sound on</button>
+            <fieldset class="difficulty-picker" aria-label="Choose difficulty">
+              <legend>Difficulty</legend>
+              <div class="difficulty-options" role="group" aria-label="Difficulty modes">
+                <button class="difficulty-button" type="button" data-difficulty="easy" aria-pressed="false">Easy</button>
+                <button class="difficulty-button" type="button" data-difficulty="normal" aria-pressed="true">Normal</button>
+                <button class="difficulty-button" type="button" data-difficulty="hard" aria-pressed="false">Hard</button>
+              </div>
+            </fieldset>
             <button class="reset-button" id="reset-game" type="button">Reset game</button>
           </div>
         </div>
@@ -262,8 +294,8 @@
             <div class="collect-layout">
               <div class="field-wrap">
                 <div class="field" id="field" aria-label="Tap the falling water drops to catch them">
-                  <div class="field-hint">TAP THE DROPS TO CATCH THEM</div>
-                  <div class="obstacle-hint">AVOID MUDDY SPLASHES · −15 PTS</div>
+                  <div class="field-hint">TAP DROPS TO FILL</div>
+                  <div class="obstacle-hint" id="obstacle-hint">AVOID MUDDY SPLASHES · −15 PTS</div>
                   <div class="message" id="collect-message" aria-live="polite">
                     <div class="message-icon" id="collect-message-icon">✓</div>
                     <h2 id="collect-message-title">Your can is full!</h2>
@@ -290,7 +322,7 @@
                 </button>
                 <div class="can-label">JERRY CAN</div>
                 <div class="can-bonus" id="can-bonus" aria-live="polite">TAP CAN · +25 PTS</div>
-                <div class="can-count"><span id="can-count">0</span><small> / 8 drops</small></div>
+                <div class="can-count"><span id="can-count">0</span><small> / <span id="target-count">8</span> drops</small></div>
                 <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
               </aside>
             </div>
@@ -324,13 +356,18 @@
             <button class="primary-button" id="play-again">Next level <span aria-hidden="true">→</span></button>
           </div>
         </div>
+        <div class="milestone-toast" id="milestone-toast" role="status" aria-live="polite" aria-atomic="true">
+          <span class="milestone-icon" aria-hidden="true">★</span>
+          <div><div class="milestone-title" id="milestone-title"></div><div class="milestone-message" id="milestone-message"></div></div>
+        </div>
       </section>
-      <div class="footer-note">Inspired by the goal of clean water for all. An independent Clarity Water game, not affiliated with charity: water.</div>
+      <div class="footer-note">Inspired by the goal of clean water for all. An independent Clarity Water game, not affiliated with charity: water. Sound effects: <a href="https://kenney.nl/assets/interface-sounds" target="_blank" rel="noreferrer">Kenney Interface Sounds, CC0</a>.</div>
     </main>
   </div>
+  <div class="sound-status" id="sound-status" role="status" aria-live="polite"></div>
   <dialog class="reset-dialog" id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-copy">
     <h2 id="reset-title">Start fresh?</h2>
-    <p id="reset-copy">This resets your level, points, and delivered-can score on this device. This can’t be undone.</p>
+    <p id="reset-copy">This resets your difficulty, level, points, and delivered-can score on this device. This can’t be undone.</p>
     <div class="reset-dialog-actions">
       <button class="secondary-button" id="cancel-reset" type="button">Keep playing</button>
       <button class="primary-button reset-confirm" id="confirm-reset" type="button">Reset everything</button>
@@ -340,24 +377,57 @@
 
   <script>
     (() => {
-      const target = 8;
-      const roundSeconds = 30;
+      const difficulties = {
+        easy: { label: "Easy", target: 6, seconds: 45, dropInterval: 1000, obstacleInterval: 5200, missAfter: 6500, penalty: 10 },
+        normal: { label: "Normal", target: 8, seconds: 30, dropInterval: 850, obstacleInterval: 3200, missAfter: 5000, penalty: 15 },
+        hard: { label: "Hard", target: 10, seconds: 22, dropInterval: 700, obstacleInterval: 1900, missAfter: 3200, penalty: 25 }
+      };
+      const milestones = [
+        { points: 10, title: "Halfway there!", message: "Your first water drops are making a difference." },
+        { points: 50, title: "Making a splash!", message: "You’ve reached 50 points. Keep the clean water flowing!" },
+        { points: 100, title: "A drop becomes a wave.", message: "100 points earned. You’re helping bring water closer." },
+        { points: 250, title: "Look at you go!", message: "250 points! Every drop adds up." },
+        { points: 500, title: "Water champion!", message: "500 points. What an incredible run!" }
+      ];
+      const soundFiles = {
+        click: "assets/audio/click.ogg",
+        collect: "assets/audio/collect.ogg",
+        miss: "assets/audio/miss.ogg",
+        win: "assets/audio/win.ogg"
+      };
       const directions = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
       const reverse = { N: "S", E: "W", S: "N", W: "E" };
       const savedCans = Number(localStorage.getItem("clarity-cans-filled"));
       const savedLevel = Number(localStorage.getItem("clarity-game-level"));
       const savedPoints = Number(localStorage.getItem("clarity-game-points"));
       const savedBonusLevel = Number(localStorage.getItem("clarity-bonus-level"));
+      const savedDifficulty = localStorage.getItem("clarity-game-difficulty");
+      const savedSoundSetting = localStorage.getItem("clarity-game-sound");
       const $ = (id) => document.getElementById(id);
       const field = $("field");
       const pipeScreen = $("pipe-screen");
       const collectScreen = $("collect-screen");
       const board = $("board");
       const tiles = new Map();
+      const dropTimers = new WeakMap();
+      const milestoneQueue = [];
+      const soundClips = Object.fromEntries(Object.entries(soundFiles).map(([name, source]) => {
+        const clip = new Audio(source);
+        clip.preload = "auto";
+        clip.volume = .45;
+        return [name, clip];
+      }));
+      const unlockedMilestones = new Set(milestones
+        .filter((milestone) => localStorage.getItem(`clarity-milestone-${milestone.points}`) === "true")
+        .map((milestone) => milestone.points));
       let totalCans = Number.isSafeInteger(savedCans) && savedCans >= 0 ? savedCans : 0;
       let totalPoints = Number.isSafeInteger(savedPoints) && savedPoints >= 0 ? savedPoints : 0;
       let currentLevel = Number.isSafeInteger(savedLevel) && savedLevel >= 1 ? savedLevel : 1;
+      let difficulty = Object.hasOwn(difficulties, savedDifficulty) ? savedDifficulty : "normal";
+      let target = difficulties[difficulty].target;
+      let roundSeconds = difficulties[difficulty].seconds;
       let bonusClaimed = savedBonusLevel === currentLevel;
+      let soundEnabled = savedSoundSetting !== "off";
       let levelPath = [];
       let boardSize = 5;
       let completionPending = false;
@@ -369,14 +439,92 @@
       let obstacleSpawnId;
       let moves = 0;
       let active = true;
+      let milestoneTimeout;
 
       $("total-cans").textContent = totalCans;
       $("total-points").textContent = totalPoints;
+      updateDifficultyUI();
+      updateSoundToggle();
+
+      function playSound(name) {
+        if (!soundEnabled) return;
+        const source = soundClips[name];
+        if (!source) {
+          console.error(`Unknown game sound: ${name}`);
+          return;
+        }
+        const clip = source.cloneNode();
+        const playback = clip.play();
+        if (playback) {
+          playback.catch(() => {
+            $("sound-status").textContent = "Sound could not play. Check your device audio settings.";
+          });
+        }
+      }
+
+      function updateSoundToggle() {
+        const button = $("sound-toggle");
+        button.setAttribute("aria-pressed", String(soundEnabled));
+        button.setAttribute("aria-label", soundEnabled ? "Mute game sounds" : "Turn game sounds on");
+        button.textContent = soundEnabled ? "Sound on" : "Sound off";
+      }
+
+      function showNextMilestone() {
+        if (!milestoneQueue.length) return;
+        const milestone = milestoneQueue.shift();
+        $("milestone-title").textContent = milestone.title;
+        $("milestone-message").textContent = milestone.message;
+        $("milestone-toast").classList.add("show");
+        clearTimeout(milestoneTimeout);
+        milestoneTimeout = setTimeout(() => {
+          $("milestone-toast").classList.remove("show");
+          milestoneTimeout = setTimeout(showNextMilestone, 250);
+        }, 3200);
+      }
+
+      function checkMilestones(previousScore, newScore) {
+        milestones.forEach((milestone) => {
+          if (previousScore >= milestone.points || newScore < milestone.points || unlockedMilestones.has(milestone.points)) return;
+          unlockedMilestones.add(milestone.points);
+          localStorage.setItem(`clarity-milestone-${milestone.points}`, "true");
+          milestoneQueue.push(milestone);
+        });
+        if (milestoneQueue.length && !$("milestone-toast").classList.contains("show")) showNextMilestone();
+      }
 
       function saveProgress() {
         localStorage.setItem("clarity-cans-filled", String(totalCans));
         localStorage.setItem("clarity-game-level", String(currentLevel));
         localStorage.setItem("clarity-game-points", String(totalPoints));
+      }
+
+      function updateDifficultyUI() {
+        document.querySelectorAll(".difficulty-button").forEach((button) => {
+          const buttonDifficulty = button.dataset.difficulty;
+          const settings = difficulties[buttonDifficulty];
+          const selected = buttonDifficulty === difficulty;
+          button.setAttribute("aria-pressed", String(selected));
+          button.setAttribute("aria-label", `${settings.label}: collect ${settings.target} drops in ${settings.seconds} seconds; muddy splashes cost ${settings.penalty} points${selected ? ", selected" : ""}`);
+          button.title = `${settings.target} drops · ${settings.seconds}s · −${settings.penalty} per splash`;
+        });
+        const settings = difficulties[difficulty];
+        $("target-count").textContent = target;
+        $("obstacle-hint").textContent = `MUDDY SPLASH · −${settings.penalty} IF TAPPED`;
+      }
+
+      function selectDifficulty(nextDifficulty) {
+        if (!Object.hasOwn(difficulties, nextDifficulty) || nextDifficulty === difficulty) return;
+        difficulty = nextDifficulty;
+        target = difficulties[difficulty].target;
+        roundSeconds = difficulties[difficulty].seconds;
+        localStorage.setItem("clarity-game-difficulty", difficulty);
+        $("result-screen").classList.remove("show");
+        $("confetti").replaceChildren();
+        collectScreen.hidden = false;
+        pipeScreen.hidden = true;
+        updateDifficultyUI();
+        updateStage("Catch the rain", `${difficulties[difficulty].label} · Level ${currentLevel} · Collect ${target} drops`);
+        startCollect();
       }
 
       function showScoreFeedback(label, container, x, y) {
@@ -391,9 +539,11 @@
       }
 
       function awardPoints(points, container, x, y) {
+        const previousScore = totalPoints;
         totalPoints += points;
         $("total-points").textContent = totalPoints;
         saveProgress();
+        checkMilestones(previousScore, totalPoints);
         const scorePill = $("score-pill");
         scorePill.classList.remove("bump");
         void scorePill.offsetWidth;
@@ -403,7 +553,7 @@
       }
 
       function losePoints(container, x, y) {
-        const lost = Math.min(15, totalPoints);
+        const lost = Math.min(difficulties[difficulty].penalty, totalPoints);
         totalPoints -= lost;
         $("total-points").textContent = totalPoints;
         saveProgress();
@@ -466,6 +616,16 @@
         updateCanBonus();
       }
 
+      function removeDrop(drop) {
+        const timers = dropTimers.get(drop);
+        if (timers) {
+          clearTimeout(timers.fade);
+          clearTimeout(timers.miss);
+          dropTimers.delete(drop);
+        }
+        drop.remove();
+      }
+
       function addDrop() {
         if (!active || collected >= target || field.querySelectorAll(".drop").length >= 5) return;
         const drop = document.createElement("button");
@@ -480,13 +640,34 @@
         drop.addEventListener("click", (event) => {
           if (!active) return;
           collected += 1;
-          drop.remove();
+          removeDrop(drop);
+          playSound("collect");
           const fieldBounds = field.getBoundingClientRect();
           awardPoints(10, field, event.clientX - fieldBounds.left, event.clientY - fieldBounds.top);
           updateCan();
           if (collected >= target) finishCollect(true);
         });
         field.append(drop);
+        const missAfter = difficulties[difficulty].missAfter;
+        const timers = {
+          fade: setTimeout(() => drop.classList.add("fading"), missAfter - 600),
+          miss: setTimeout(() => {
+            if (!active || !drop.isConnected) return;
+            const fieldBounds = field.getBoundingClientRect();
+            const dropBounds = drop.getBoundingClientRect();
+            removeDrop(drop);
+            playSound("miss");
+            showScoreFeedback(
+              "Missed a drop",
+              field,
+              dropBounds.left - fieldBounds.left + dropBounds.width / 2,
+              dropBounds.top - fieldBounds.top
+            );
+            const feedback = field.lastElementChild;
+            if (feedback?.classList.contains("score-pop")) feedback.classList.add("negative");
+          }, missAfter)
+        };
+        dropTimers.set(drop, timers);
       }
 
       function addObstacle() {
@@ -495,7 +676,7 @@
         obstacle.type = "button";
         obstacle.className = "obstacle";
         obstacle.innerHTML = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3C11 8 5 14 5 19a9 9 0 0 0 18 0c0-5-6-11-9-16Z" fill="currentColor"/><path d="m11 16 6 6m0-6-6 6" stroke="#67472f" stroke-width="2" stroke-linecap="round"/></svg>';
-        obstacle.setAttribute("aria-label", "Muddy splash. Tap to clear it and lose 15 points.");
+        obstacle.setAttribute("aria-label", `Muddy splash. Tap to clear it and lose ${difficulties[difficulty].penalty} points.`);
         const maxX = Math.max(12, field.clientWidth - 57);
         const maxY = Math.max(75, field.clientHeight - 70);
         obstacle.style.left = `${12 + Math.random() * (maxX - 12)}px`;
@@ -503,6 +684,7 @@
         obstacle.addEventListener("click", (event) => {
           if (!active) return;
           obstacle.remove();
+          playSound("miss");
           const fieldBounds = field.getBoundingClientRect();
           losePoints(field, event.clientX - fieldBounds.left, event.clientY - fieldBounds.top);
         });
@@ -515,7 +697,7 @@
         clearInterval(spawnId);
         clearInterval(obstacleSpawnId);
         updateCanBonus();
-        field.querySelectorAll(".drop").forEach((drop) => drop.remove());
+        field.querySelectorAll(".drop").forEach(removeDrop);
         field.querySelectorAll(".obstacle").forEach((obstacle) => obstacle.remove());
         $("collect-message-icon").textContent = success ? "✓" : "↻";
         $("collect-message-title").textContent = success ? "Your can is full!" : "Almost there!";
@@ -541,6 +723,8 @@
         clearInterval(timerId);
         clearInterval(spawnId);
         clearInterval(obstacleSpawnId);
+        field.querySelectorAll(".drop").forEach(removeDrop);
+        field.querySelectorAll(".obstacle").forEach((item) => item.remove());
         collected = 0;
         seconds = roundSeconds;
         active = true;
@@ -549,8 +733,8 @@
         updateCanBonus();
         updateCan();
         addDrop();
-        spawnId = setInterval(addDrop, 850);
-        obstacleSpawnId = setInterval(addObstacle, 3200);
+        spawnId = setInterval(addDrop, difficulties[difficulty].dropInterval);
+        obstacleSpawnId = setInterval(addObstacle, difficulties[difficulty].obstacleInterval);
         timerId = setInterval(() => {
           seconds -= 1;
           $("timer").textContent = seconds;
@@ -747,6 +931,7 @@
         totalCans += 1;
         awardPoints(100, $("score-pill"));
         currentLevel += 1;
+        bonusClaimed = false;
         saveProgress();
         $("total-cans").textContent = totalCans;
         pipeScreen.hidden = true;
@@ -756,6 +941,7 @@
         $("play-again").innerHTML = `Next level <span aria-hidden="true">→</span>`;
         $("result-screen").classList.add("show");
         celebrateWin();
+        playSound("win");
       }
 
       function beginPipes() {
@@ -763,23 +949,38 @@
         collectScreen.hidden = true;
         pipeScreen.hidden = false;
         updateCanBonus();
-        updateStage("Connect the pipes", `Level ${currentLevel} · Deliver your full jerry can`);
+        updateStage("Connect the pipes", `${difficulties[difficulty].label} · Level ${currentLevel} · Deliver your full jerry can`);
         makePuzzle();
       }
 
       $("start-pipes").addEventListener("click", () => {
         if ($("start-pipes").dataset.action === "retry") {
-          updateStage("Catch the rain", `Level ${currentLevel} · Collect ${target} drops`);
+          updateStage("Catch the rain", `${difficulties[difficulty].label} · Level ${currentLevel} · Collect ${target} drops`);
           startCollect();
         } else beginPipes();
       });
       $("reset-pipes").addEventListener("click", makePuzzle);
+      $("sound-toggle").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem("clarity-game-sound", soundEnabled ? "on" : "off");
+        updateSoundToggle();
+      });
+      document.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element)) return;
+        const button = event.target.closest("button");
+        if (!button || button.matches(".drop, .obstacle")) return;
+        playSound("click");
+      });
+      document.querySelectorAll(".difficulty-button").forEach((button) => {
+        button.addEventListener("click", () => selectDifficulty(button.dataset.difficulty));
+      });
       $("reset-game").addEventListener("click", () => $("reset-dialog").showModal());
       $("cancel-reset").addEventListener("click", () => $("reset-dialog").close());
       $("confirm-reset").addEventListener("click", () => {
-        for (const key of ["clarity-cans-filled", "clarity-game-level", "clarity-game-points", "clarity-bonus-level"]) {
+        for (const key of ["clarity-cans-filled", "clarity-game-level", "clarity-game-points", "clarity-bonus-level", "clarity-game-difficulty"]) {
           localStorage.removeItem(key);
         }
+        milestones.forEach(({ points }) => localStorage.removeItem(`clarity-milestone-${points}`));
         location.reload();
       });
       $("play-again").addEventListener("click", () => {
@@ -787,11 +988,11 @@
         collectScreen.hidden = false;
         pipeScreen.hidden = true;
         bonusClaimed = false;
-        updateStage("Catch the rain", `Level ${currentLevel} · Collect ${target} drops`);
+        updateStage("Catch the rain", `${difficulties[difficulty].label} · Level ${currentLevel} · Collect ${target} drops`);
         startCollect();
       });
 
-      updateStage("Catch the rain", `Level ${currentLevel} · Collect ${target} drops`);
+      updateStage("Catch the rain", `${difficulties[difficulty].label} · Level ${currentLevel} · Collect ${target} drops`);
       startCollect();
     })();
   </script>
