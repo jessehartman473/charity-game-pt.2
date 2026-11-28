@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f2">
+  <title>Every Drop Counts — Clarity Water</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #123d48;
+      --deep: #075569;
+      --blue: #0088a3;
+      --aqua: #c9eff0;
+      --red: #e84437;
+      --cream: #f5f7f2;
+      --muted: #6a8586;
+      --yellow: #ffc907;
+      --green: #64a77b;
+      font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 90% 3%, rgba(201, 239, 240, .54), transparent 34rem),
+        var(--cream);
+    }
+
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+
+    .app { width: min(100% - 32px, 1060px); margin: 0 auto; padding: 22px 0 34px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      display: grid; width: 42px; height: 42px; place-items: center;
+      border-radius: 14px; color: white; background: var(--deep);
+    }
+    .brand-mark svg { width: 25px; height: 25px; }
+    .brand-name { font-size: 15px; font-weight: 850; letter-spacing: .13em; }
+    .brand-sub { margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .17em; }
+    .top-note { color: var(--muted); font-size: 13px; font-weight: 650; }
+
+    main { padding-top: 40px; }
+    .intro { max-width: 720px; margin: 0 auto 25px; text-align: center; }
+    .eyebrow { color: var(--blue); font-size: 11px; font-weight: 850; letter-spacing: .2em; text-transform: uppercase; }
+    h1 { margin: 8px 0 7px; color: var(--deep); font-size: clamp(32px, 5vw, 48px); line-height: 1.08; letter-spacing: -.045em; }
+    .intro p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+
+    .game-card {
+      position: relative;
+      max-width: 830px; min-height: 492px; margin: 0 auto; overflow: hidden;
+      border: 1px solid rgba(18, 61, 72, .08); border-radius: 25px;
+      background: rgba(255,255,255,.84); box-shadow: 0 18px 60px rgba(18,61,72,.09);
+    }
+    .game-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 19px 24px; border-bottom: 1px solid #e8efeb; }
+    .stage-title { display: flex; align-items: center; gap: 11px; }
+    .stage-number { display: grid; width: 33px; height: 33px; place-items: center; border-radius: 50%; color: white; background: var(--blue); font-size: 13px; font-weight: 800; }
+    .stage-name { font-size: 14px; font-weight: 800; }
+    .stage-caption { margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .score-pill { position: relative; display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 13px; color: var(--deep); background: #fff3bd; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .score-stat { display: flex; align-items: baseline; gap: 3px; }
+    .score-total { color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+    .score-divider { width: 1px; height: 17px; background: rgba(18,61,72,.19); }
+    .score-pill.bump { animation: score-bump .32s ease-out; }
+    .score-pill.penalty { animation: score-penalty .38s ease-out; }
+    .score-pop { position: absolute; z-index: 4; color: var(--deep); font-size: 15px; font-weight: 900; white-space: nowrap; pointer-events: none; animation: score-pop-up .85s ease-out forwards; }
+    .score-pop.negative { color: #a43228; }
+    @keyframes score-bump { 50% { background: var(--yellow); transform: scale(1.08); } }
+    @keyframes score-penalty { 30% { background: #ffe0d9; color: #a43228; transform: translateX(-3px); } 65% { transform: translateX(3px); } }
+    @keyframes score-pop-up { from { opacity: 0; transform: translate(-50%, 4px) scale(.8); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -28px) scale(1.08); } }
+    .game-actions { display: flex; align-items: center; gap: 8px; }
+    .reset-button { min-height: 34px; padding: 0 11px; border: 1px solid #e6d9d3; border-radius: 11px; color: #79564e; background: #fff; font-size: 11px; font-weight: 800; cursor: pointer; transition: background .15s, transform .15s; }
+    .reset-button:hover { background: #fff3ef; }
+    .reset-button:active { transform: scale(.96); }
+    .game-body { min-height: 405px; padding: 22px 25px 24px; }
+
+    .collect-layout { display: grid; grid-template-columns: minmax(0, 1fr) 155px; gap: 22px; align-items: center; }
+    .field-wrap { position: relative; }
+    .field {
+      position: relative; height: 315px; overflow: hidden; border: 1px solid #d5ecea; border-radius: 19px;
+      background:
+        radial-gradient(ellipse at 50% 108%, rgba(111,205,202,.29), transparent 52%),
+        linear-gradient(180deg, #eaf8f6 0%, #d8f1ef 100%);
+      touch-action: manipulation;
+    }
+    .field::before, .field::after { position: absolute; content: ""; pointer-events: none; }
+    .field::before { width: 180px; height: 75px; right: -25px; bottom: -34px; border-radius: 50%; background: rgba(255,255,255,.42); }
+    .field::after { width: 130px; height: 62px; left: -25px; bottom: -34px; border-radius: 50%; background: rgba(255,255,255,.46); }
+    .field-hint { position: absolute; z-index: 1; top: 14px; left: 15px; color: #69928f; font-size: 11px; font-weight: 700; pointer-events: none; }
+    .drop {
+      position: absolute; z-index: 2; display: grid; width: 49px; height: 56px; padding: 0; place-items: center;
+      border: 0; border-radius: 60% 60% 60% 10%; color: white; background: linear-gradient(145deg, #40c2ca, #0785a1);
+      box-shadow: 0 7px 15px rgba(0,111,135,.22); cursor: pointer; transform: rotate(-45deg);
+      animation: drop-in .2s ease-out;
+    }
+    .drop svg { width: 25px; height: 25px; transform: rotate(45deg); }
+    .drop:hover { filter: brightness(1.08); }
+    .drop:active { transform: rotate(-45deg) scale(.86); }
+    .obstacle {
+      position: absolute; z-index: 2; display: grid; width: 49px; height: 56px; padding: 0; place-items: center;
+      border: 2px solid rgba(91,60,35,.18); border-radius: 60% 60% 60% 10%; color: #fff7e6;
+      background: linear-gradient(145deg, #9a714c, #5c4938); box-shadow: 0 7px 15px rgba(75,51,32,.24);
+      cursor: pointer; transform: rotate(-45deg); animation: drop-in .2s ease-out;
+    }
+    .obstacle svg { width: 25px; height: 25px; transform: rotate(45deg); }
+    .obstacle:hover { filter: brightness(1.13); }
+    .obstacle:active { transform: rotate(-45deg) scale(.86); }
+    .obstacle-hint { position: absolute; z-index: 1; top: 14px; right: 12px; color: #895b40; font-size: 10px; font-weight: 800; text-align: right; pointer-events: none; }
+    @keyframes drop-in { from { opacity: 0; scale: .65; } to { opacity: 1; scale: 1; } }
+    .can-panel { position: relative; display: flex; min-height: 250px; flex-direction: column; align-items: center; justify-content: center; padding: 16px 10px; border-radius: 18px; background: #fff6f1; }
+    .can-wrap { position: relative; width: 92px; height: 132px; }
+    .can-collect { padding: 0; border: 0; border-radius: 18px; background: transparent; cursor: pointer; transition: transform .18s, filter .18s; -webkit-tap-highlight-color: transparent; }
+    .can-collect:hover:not(:disabled) { transform: translateY(-3px) rotate(-2deg); filter: brightness(1.06); }
+    .can-collect:active:not(:disabled) { transform: scale(.93); }
+    .can-collect.claimed { cursor: default; }
+    .can-collect.claimed .can-svg { filter: drop-shadow(0 0 7px rgba(255,201,7,.55)); }
+    .can-bonus { min-height: 15px; margin-top: 5px; color: #806000; font-size: 9px; font-weight: 850; letter-spacing: .04em; text-align: center; }
+    .can-svg { width: 100%; height: 100%; overflow: visible; }
+    .can-fill { transition: height .3s ease, y .3s ease; }
+    .can-label { margin-top: 7px; color: var(--red); font-size: 10px; font-weight: 900; letter-spacing: .12em; }
+    .can-count { margin-top: 6px; color: var(--deep); font-size: 23px; font-weight: 850; letter-spacing: -.04em; }
+    .can-count small { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0; }
+    .progress-track { width: 100%; height: 6px; margin-top: 10px; overflow: hidden; border-radius: 8px; background: #f0ddd6; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--red); transition: width .25s ease; }
+    .collect-footer { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-top: 13px; color: var(--muted); font-size: 12px; }
+    .timer { color: var(--deep); font-size: 13px; font-weight: 800; }
+
+    .pipe-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 535px; margin: 0 auto 15px; }
+    .pipe-instruction { max-width: 300px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .rotate-note { flex: 0 0 auto; padding: 8px 11px; border-radius: 10px; color: var(--deep); background: #eaf5f2; font-size: 11px; font-weight: 750; }
+    .board-row { display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .endpoint { display: flex; width: 46px; flex: 0 0 46px; flex-direction: column; align-items: center; gap: 5px; color: var(--deep); font-size: 9px; font-weight: 850; letter-spacing: .06em; text-align: center; }
+    .endpoint svg { width: 34px; height: 34px; }
+    .board { display: grid; width: min(100%, 375px); aspect-ratio: 1; grid-template-columns: repeat(var(--board-size, 5), minmax(0, 1fr)); gap: 5px; padding: 7px; border: 1px solid #deebe6; border-radius: 17px; background: #f2f7f2; }
+    .pipe-cell {
+      display: grid; min-width: 0; min-height: 0; padding: 0; place-items: center; border: 1px solid transparent;
+      border-radius: 12px; background: rgba(255,255,255,.62); cursor: pointer; transition: background .16s, transform .16s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pipe-cell:hover { background: white; transform: scale(1.04); }
+    .pipe-cell:active { transform: scale(.94); }
+    .pipe-cell svg { width: 88%; height: 88%; overflow: visible; }
+    .pipe-base { fill: none; stroke: #c0d5d0; stroke-linecap: round; stroke-linejoin: round; stroke-width: 12; }
+    .pipe-water { fill: none; stroke: var(--blue); stroke-linecap: round; stroke-linejoin: round; stroke-width: 7; opacity: .27; }
+    .pipe-cell.solved .pipe-water { opacity: 1; stroke-dasharray: 23 5; animation: flow 1s linear infinite; }
+    .pipe-cell.active { border-color: #b6e4da; background: #e7f8f2; }
+    @keyframes flow { to { stroke-dashoffset: -28; } }
+    .pipe-footer { display: flex; max-width: 535px; justify-content: space-between; gap: 12px; align-items: center; margin: 13px auto 0; }
+    .moves { color: var(--muted); font-size: 12px; }
+    .secondary-button, .primary-button { min-height: 42px; padding: 0 17px; border: 0; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; transition: transform .15s, filter .15s; }
+    .secondary-button { color: var(--deep); background: #eaf5f2; }
+    .primary-button { color: white; background: var(--deep); box-shadow: 0 7px 16px rgba(7,85,105,.18); }
+    .secondary-button:hover, .primary-button:hover { filter: brightness(1.08); }
+    .secondary-button:active, .primary-button:active { transform: scale(.97); }
+
+    .message { display: none; position: absolute; z-index: 5; inset: 0; flex-direction: column; align-items: center; justify-content: center; padding: 24px; border-radius: 19px; background: rgba(238,250,247,.96); text-align: center; }
+    .message.show { display: flex; }
+    .message-icon { display: grid; width: 55px; height: 55px; margin-bottom: 12px; place-items: center; border-radius: 50%; color: white; background: var(--green); font-size: 27px; }
+    .message h2 { margin: 0 0 7px; color: var(--deep); font-size: 25px; letter-spacing: -.03em; }
+    .message p { max-width: 340px; margin: 0 0 17px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .result-screen { display: none; min-height: 405px; flex-direction: column; align-items: center; justify-content: center; padding: 28px 20px; text-align: center; }
+    .result-screen.show { display: flex; }
+    .result-icon { display: grid; width: 75px; height: 75px; margin-bottom: 14px; place-items: center; border-radius: 25px; color: white; background: var(--green); }
+    .result-icon svg { width: 43px; height: 43px; }
+    .result-screen h2 { margin: 0 0 7px; color: var(--deep); font-size: 29px; letter-spacing: -.04em; }
+    .result-screen p { max-width: 390px; margin: 0 0 21px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .confetti { position: fixed; z-index: 8; inset: 0; overflow: hidden; pointer-events: none; }
+    .confetti-piece { position: absolute; top: -14px; display: block; width: var(--piece-width); height: var(--piece-height); border-radius: 2px; background: var(--piece-color); opacity: .95; animation: confetti-fall var(--fall-duration) cubic-bezier(.2,.7,.3,1) var(--fall-delay) forwards; }
+    @keyframes confetti-fall { to { transform: translate3d(var(--piece-drift), 540px, 0) rotate(var(--piece-spin)); opacity: .15; } }
+    .reset-dialog { width: min(390px, calc(100% - 32px)); padding: 25px; border: 1px solid #e7ece7; border-radius: 20px; color: var(--ink); background: white; box-shadow: 0 20px 70px rgba(18,61,72,.2); }
+    .reset-dialog::backdrop { background: rgba(9,43,48,.42); backdrop-filter: blur(3px); }
+    .reset-dialog h2 { margin: 0 0 8px; color: var(--deep); font-size: 22px; }
+    .reset-dialog p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .reset-dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 21px; }
+    .reset-confirm { color: #fff; background: #aa382e; }
+    .footer-note { margin: 19px auto 0; color: #849897; font-size: 11px; text-align: center; }
+
+    @media (max-width: 600px) {
+      .app { width: min(100% - 22px, 500px); padding-top: 14px; }
+      .top-note { font-size: 11px; }
+      main { padding-top: 25px; }
+      .intro { margin-bottom: 19px; }
+      .intro p { font-size: 13px; }
+      .game-card { min-height: 0; border-radius: 20px; }
+      .game-head { flex-wrap: wrap; padding: 13px 15px; }
+      .game-actions { width: 100%; justify-content: flex-end; }
+      .reset-button { min-height: 32px; }
+      .game-body { min-height: 0; padding: 15px; }
+      .collect-layout { grid-template-columns: minmax(0, 1fr) 112px; gap: 10px; }
+      .field { height: min(69vw, 300px); min-height: 238px; }
+      .can-panel { min-height: 210px; padding: 12px 8px; }
+      .can-wrap { width: 74px; height: 108px; }
+      .field-hint { font-size: 10px; }
+      .drop { width: 43px; height: 49px; }
+      .collect-footer { align-items: flex-start; font-size: 11px; }
+      .pipe-intro { align-items: flex-start; }
+      .board-row { gap: 5px; }
+      .endpoint { width: 35px; flex-basis: 35px; font-size: 8px; }
+      .endpoint svg { width: 29px; height: 29px; }
+      .board { gap: 3px; padding: 5px; }
+      .pipe-cell { border-radius: 9px; }
+      .pipe-footer { margin-top: 11px; }
+      .result-screen { min-height: 350px; }
+    }
+    @media (max-width: 365px) {
+      .collect-layout { grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; }
+      .can-wrap { width: 65px; height: 96px; }
+      .score-pill { gap: 4px; padding: 7px 8px; font-size: 10px; }
+      .score-total { font-size: 14px; }
+      .can-bonus { font-size: 8px; }
+      .rotate-note { font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M16 3C13 8 7 14 7 20a9 9 0 0 0 18 0c0-6-6-12-9-17Z" fill="currentColor"/><path d="M11 21c.4 2.1 1.9 3.5 4 4" stroke="#075569" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div><div class="brand-name">CLARITY</div><div class="brand-sub">WATER</div></div>
+      </div>
+      <div class="top-note">A little water goes a long way.</div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow">A Clarity Water mini game</div>
+        <h1>Every drop counts.</h1>
+        <p>Catch the rain. Fill the can. Bring clean water home.</p>
+      </section>
+
+      <section class="game-card" aria-label="Every Drop Counts game">
+        <div class="game-head">
+          <div class="stage-title">
+            <div class="stage-number" id="stage-number">1</div>
+            <div><div class="stage-name" id="stage-name">Catch the rain</div><div class="stage-caption" id="stage-caption">Collect 8 drops to fill your can</div></div>
+          </div>
+          <div class="score-pill" id="score-pill" aria-label="Lifetime score and jerry cans delivered" aria-live="polite">
+            <span class="score-stat"><span aria-hidden="true">★</span><span class="score-total" id="total-points">0</span><span>pts</span></span>
+            <span class="score-divider" aria-hidden="true"></span>
+            <span class="score-stat"><span aria-hidden="true">🛢</span><span class="score-total" id="total-cans">0</span></span>
+          </div>
+          <div class="game-actions">
+            <button class="reset-button" id="reset-game" type="button">Reset game</button>
+          </div>
+        </div>
+
+        <div class="game-body" id="game-body">
+          <div id="collect-screen">
+            <div class="collect-layout">
+              <div class="field-wrap">
+                <div class="field" id="field" aria-label="Tap the falling water drops to catch them">
+                  <div class="field-hint">TAP THE DROPS TO CATCH THEM</div>
+                  <div class="obstacle-hint">AVOID MUDDY SPLASHES · −15 PTS</div>
+                  <div class="message" id="collect-message" aria-live="polite">
+                    <div class="message-icon" id="collect-message-icon">✓</div>
+                    <h2 id="collect-message-title">Your can is full!</h2>
+                    <p id="collect-message-copy">Now guide every drop through the pipes to the village.</p>
+                    <button class="primary-button" id="start-pipes">Connect the pipes <span aria-hidden="true">→</span></button>
+                  </div>
+                </div>
+              </div>
+              <aside class="can-panel" aria-label="Jerry can fill level">
+                <button class="can-wrap can-collect" id="can-collect" type="button" aria-label="Tap the red jerry can for a 25 point bonus">
+                  <svg class="can-svg" viewBox="0 0 100 145" aria-hidden="true">
+                    <defs><clipPath id="can-clip"><path d="M23 41h54a8 8 0 0 1 8 8v77a8 8 0 0 1-8 8H23a8 8 0 0 1-8-8V49a8 8 0 0 1 8-8Z"/></clipPath></defs>
+                    <path d="M37 41V22a7 7 0 0 1 7-7h14a7 7 0 0 1 7 7v19" fill="none" stroke="#bd332c" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M25 42h50a13 13 0 0 1 13 13v68a14 14 0 0 1-14 14H24a14 14 0 0 1-14-14V56a14 14 0 0 1 15-14Z" fill="#e84437"/>
+                    <path d="M23 49h54a8 8 0 0 1 8 8v69a8 8 0 0 1-8 8H23a8 8 0 0 1-8-8V57a8 8 0 0 1 8-8Z" fill="#c93630"/>
+                    <g clip-path="url(#can-clip)">
+                      <rect class="can-fill" id="can-fill" x="15" y="130" width="70" height="0" fill="#45bfd0"/>
+                      <path d="M15 111q12-6 24 0t24 0t23 0v28H15Z" fill="#71d5db" opacity=".72"/>
+                    </g>
+                    <path d="M30 66h40v25H30z" rx="4" fill="#f8f3e7" opacity=".97"/>
+                    <path d="M46 69c-2.6 4.1-7 8.7-7 13a7 7 0 0 0 14 0c0-4.3-4.4-8.9-7-13Z" fill="#078aa2"/>
+                    <path d="M27 48h7v4h-7z" fill="#f27363" opacity=".7"/>
+                  </svg>
+                </button>
+                <div class="can-label">JERRY CAN</div>
+                <div class="can-bonus" id="can-bonus" aria-live="polite">TAP CAN · +25 PTS</div>
+                <div class="can-count"><span id="can-count">0</span><small> / 8 drops</small></div>
+                <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+              </aside>
+            </div>
+            <div class="collect-footer">
+              <span>Every drop makes a difference.</span>
+              <span class="timer">⏱ <span id="timer">30</span>s</span>
+            </div>
+          </div>
+
+          <div id="pipe-screen" hidden>
+            <div class="pipe-intro">
+              <div class="pipe-instruction">Turn the pipe pieces until water can flow from your can to the village.</div>
+              <div class="rotate-note">TAP A TILE TO TURN ↻</div>
+            </div>
+            <div class="board-row">
+              <div class="endpoint" aria-label="Water source"><svg viewBox="0 0 40 40"><path d="M4 20h15" stroke="#e84437" stroke-width="7" stroke-linecap="round"/><path d="M19 11v18M27 15v10" stroke="#bd332c" stroke-width="4" stroke-linecap="round"/><path d="M30 20h6" stroke="#078aa2" stroke-width="3" stroke-linecap="round"/></svg><span>YOUR CAN</span></div>
+              <div class="board" id="board" role="group" aria-label="Pipe puzzle"></div>
+              <div class="endpoint" aria-label="Village"><svg viewBox="0 0 40 40"><path d="M4 20h8" stroke="#078aa2" stroke-width="3" stroke-linecap="round"/><path d="m11 18 9-9 9 9v14H11z" fill="#f2c65d" stroke="#bd9140" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 25h6v7h-6zM9 34h25" stroke="#75a785" stroke-width="2.5" stroke-linecap="round"/><path d="M29 21h5" stroke="#078aa2" stroke-width="3" stroke-linecap="round"/></svg><span>VILLAGE</span></div>
+            </div>
+            <div class="pipe-footer">
+              <span class="moves"><span id="moves">0</span> turns</span>
+              <button class="secondary-button" id="reset-pipes">Start over</button>
+            </div>
+          </div>
+
+          <div class="result-screen" id="result-screen" aria-live="polite">
+            <div class="result-icon"><svg viewBox="0 0 48 48" fill="none"><path d="M24 5C19 13 9 22 9 32a15 15 0 0 0 30 0C39 22 29 13 24 5Z" fill="currentColor"/><path d="m17 31 5 5 10-11" stroke="#64a77b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="eyebrow" id="result-eyebrow">Level 1 complete</div>
+            <h2>Another village supplied!</h2>
+            <p id="result-copy">You’ve delivered 1 jerry can. Keep going to bring water to the next village.</p>
+            <button class="primary-button" id="play-again">Next level <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </section>
+      <div class="footer-note">Inspired by the goal of clean water for all. An independent Clarity Water game, not affiliated with charity: water.</div>
+    </main>
+  </div>
+  <dialog class="reset-dialog" id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-copy">
+    <h2 id="reset-title">Start fresh?</h2>
+    <p id="reset-copy">This resets your level, points, and delivered-can score on this device. This can’t be undone.</p>
+    <div class="reset-dialog-actions">
+      <button class="secondary-button" id="cancel-reset" type="button">Keep playing</button>
+      <button class="primary-button reset-confirm" id="confirm-reset" type="button">Reset everything</button>
+    </div>
+  </dialog>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <script>
+    (() => {
+      const target = 8;
+      const roundSeconds = 30;
+      const directions = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
+      const reverse = { N: "S", E: "W", S: "N", W: "E" };
+      const savedCans = Number(localStorage.getItem("clarity-cans-filled"));
+      const savedLevel = Number(localStorage.getItem("clarity-game-level"));
+      const savedPoints = Number(localStorage.getItem("clarity-game-points"));
+      const savedBonusLevel = Number(localStorage.getItem("clarity-bonus-level"));
+      const $ = (id) => document.getElementById(id);
+      const field = $("field");
+      const pipeScreen = $("pipe-screen");
+      const collectScreen = $("collect-screen");
+      const board = $("board");
+      const tiles = new Map();
+      let totalCans = Number.isSafeInteger(savedCans) && savedCans >= 0 ? savedCans : 0;
+      let totalPoints = Number.isSafeInteger(savedPoints) && savedPoints >= 0 ? savedPoints : 0;
+      let currentLevel = Number.isSafeInteger(savedLevel) && savedLevel >= 1 ? savedLevel : 1;
+      let bonusClaimed = savedBonusLevel === currentLevel;
+      let levelPath = [];
+      let boardSize = 5;
+      let completionPending = false;
+      let completionTimeout;
+      let collected = 0;
+      let seconds = roundSeconds;
+      let timerId;
+      let spawnId;
+      let obstacleSpawnId;
+      let moves = 0;
+      let active = true;
+
+      $("total-cans").textContent = totalCans;
+      $("total-points").textContent = totalPoints;
+
+      function saveProgress() {
+        localStorage.setItem("clarity-cans-filled", String(totalCans));
+        localStorage.setItem("clarity-game-level", String(currentLevel));
+        localStorage.setItem("clarity-game-points", String(totalPoints));
+      }
+
+      function showScoreFeedback(label, container, x, y) {
+        const bounds = container.getBoundingClientRect();
+        const feedback = document.createElement("span");
+        feedback.className = "score-pop";
+        feedback.textContent = label;
+        feedback.style.left = `${Math.max(14, Math.min(bounds.width - 14, x ?? bounds.width / 2))}px`;
+        feedback.style.top = `${Math.max(8, y ?? bounds.height / 2)}px`;
+        container.append(feedback);
+        setTimeout(() => feedback.remove(), 900);
+      }
+
+      function awardPoints(points, container, x, y) {
+        totalPoints += points;
+        $("total-points").textContent = totalPoints;
+        saveProgress();
+        const scorePill = $("score-pill");
+        scorePill.classList.remove("bump");
+        void scorePill.offsetWidth;
+        scorePill.classList.add("bump");
+        setTimeout(() => scorePill.classList.remove("bump"), 350);
+        showScoreFeedback(`+${points} pts`, container, x, y);
+      }
+
+      function losePoints(container, x, y) {
+        const lost = Math.min(15, totalPoints);
+        totalPoints -= lost;
+        $("total-points").textContent = totalPoints;
+        saveProgress();
+        const scorePill = $("score-pill");
+        scorePill.classList.remove("penalty");
+        void scorePill.offsetWidth;
+        scorePill.classList.add("penalty");
+        setTimeout(() => scorePill.classList.remove("penalty"), 400);
+        showScoreFeedback(lost ? `−${lost} pts` : "No points to lose", container, x, y);
+        const feedback = container.lastElementChild;
+        if (feedback?.classList.contains("score-pop")) feedback.classList.add("negative");
+      }
+
+      function celebrateWin() {
+        const confetti = $("confetti");
+        confetti.replaceChildren();
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const colors = ["#ffc907", "#0088a3", "#e84437", "#64a77b", "#c9eff0", "#123d48"];
+        for (let i = 0; i < 65; i += 1) {
+          const piece = document.createElement("span");
+          piece.className = "confetti-piece";
+          piece.style.left = `${Math.random() * 100}%`;
+          piece.style.setProperty("--piece-color", colors[i % colors.length]);
+          piece.style.setProperty("--piece-width", `${5 + Math.random() * 6}px`);
+          piece.style.setProperty("--piece-height", `${8 + Math.random() * 9}px`);
+          piece.style.setProperty("--piece-drift", `${Math.round((Math.random() - .5) * 190)}px`);
+          piece.style.setProperty("--piece-spin", `${Math.round(Math.random() * 900 - 450)}deg`);
+          piece.style.setProperty("--fall-duration", `${1.8 + Math.random() * 1.4}s`);
+          piece.style.setProperty("--fall-delay", `${Math.random() * .45}s`);
+          confetti.append(piece);
+        }
+        setTimeout(() => confetti.replaceChildren(), 3600);
+      }
+
+      function updateCanBonus() {
+        const canClaim = active || collected >= target;
+        const button = $("can-collect");
+        button.disabled = bonusClaimed || !canClaim || collectScreen.hidden;
+        button.classList.toggle("claimed", bonusClaimed);
+        button.setAttribute("aria-label", bonusClaimed
+          ? "Jerry can bonus collected for this level"
+          : "Tap the red jerry can for a 25 point bonus");
+        $("can-bonus").textContent = bonusClaimed ? "BONUS COLLECTED" : "TAP CAN · +25 PTS";
+      }
+
+      function updateStage(name, caption) {
+        $("stage-number").textContent = currentLevel;
+        $("stage-name").textContent = name;
+        $("stage-caption").textContent = caption;
+      }
+
+      const dropSvg = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3C11 8 5 14 5 19a9 9 0 0 0 18 0c0-5-6-11-9-16Z" fill="currentColor"/><path d="M10 20c.4 2 1.8 3.2 3.7 3.6" stroke="#d8fbf5" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+      function updateCan() {
+        $("can-count").textContent = collected;
+        $("progress-fill").style.width = `${collected / target * 100}%`;
+        const height = 68 * collected / target;
+        $("can-fill").setAttribute("height", height);
+        $("can-fill").setAttribute("y", 130 - height);
+        updateCanBonus();
+      }
+
+      function addDrop() {
+        if (!active || collected >= target || field.querySelectorAll(".drop").length >= 5) return;
+        const drop = document.createElement("button");
+        drop.type = "button";
+        drop.className = "drop";
+        drop.innerHTML = dropSvg;
+        drop.setAttribute("aria-label", "Catch a water drop");
+        const maxX = Math.max(12, field.clientWidth - 57);
+        const maxY = Math.max(75, field.clientHeight - 70);
+        drop.style.left = `${12 + Math.random() * (maxX - 12)}px`;
+        drop.style.top = `${55 + Math.random() * (maxY - 55)}px`;
+        drop.addEventListener("click", (event) => {
+          if (!active) return;
+          collected += 1;
+          drop.remove();
+          const fieldBounds = field.getBoundingClientRect();
+          awardPoints(10, field, event.clientX - fieldBounds.left, event.clientY - fieldBounds.top);
+          updateCan();
+          if (collected >= target) finishCollect(true);
+        });
+        field.append(drop);
+      }
+
+      function addObstacle() {
+        if (!active || collected >= target || field.querySelectorAll(".obstacle").length >= 2) return;
+        const obstacle = document.createElement("button");
+        obstacle.type = "button";
+        obstacle.className = "obstacle";
+        obstacle.innerHTML = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3C11 8 5 14 5 19a9 9 0 0 0 18 0c0-5-6-11-9-16Z" fill="currentColor"/><path d="m11 16 6 6m0-6-6 6" stroke="#67472f" stroke-width="2" stroke-linecap="round"/></svg>';
+        obstacle.setAttribute("aria-label", "Muddy splash. Tap to clear it and lose 15 points.");
+        const maxX = Math.max(12, field.clientWidth - 57);
+        const maxY = Math.max(75, field.clientHeight - 70);
+        obstacle.style.left = `${12 + Math.random() * (maxX - 12)}px`;
+        obstacle.style.top = `${55 + Math.random() * (maxY - 55)}px`;
+        obstacle.addEventListener("click", (event) => {
+          if (!active) return;
+          obstacle.remove();
+          const fieldBounds = field.getBoundingClientRect();
+          losePoints(field, event.clientX - fieldBounds.left, event.clientY - fieldBounds.top);
+        });
+        field.append(obstacle);
+      }
+
+      function finishCollect(success) {
+        active = false;
+        clearInterval(timerId);
+        clearInterval(spawnId);
+        clearInterval(obstacleSpawnId);
+        updateCanBonus();
+        field.querySelectorAll(".drop").forEach((drop) => drop.remove());
+        field.querySelectorAll(".obstacle").forEach((obstacle) => obstacle.remove());
+        $("collect-message-icon").textContent = success ? "✓" : "↻";
+        $("collect-message-title").textContent = success ? "Your can is full!" : "Almost there!";
+        $("collect-message-copy").textContent = success
+          ? "Now guide every drop through the pipes to the village."
+          : `You caught ${collected} of ${target} drops. Give it another try!`;
+        $("start-pipes").textContent = success ? "Connect the pipes →" : "Try again ↻";
+        $("start-pipes").dataset.action = success ? "pipes" : "retry";
+        $("collect-message").classList.add("show");
+      }
+
+      $("can-collect").addEventListener("click", () => {
+        if (bonusClaimed || (!active && collected < target) || collectScreen.hidden) return;
+        bonusClaimed = true;
+        localStorage.setItem("clarity-bonus-level", String(currentLevel));
+        updateCanBonus();
+        const panel = $("can-collect").closest(".can-panel");
+        showScoreFeedback("+25 pts", panel);
+        awardPoints(25, $("score-pill"));
+      });
+
+      function startCollect() {
+        clearInterval(timerId);
+        clearInterval(spawnId);
+        clearInterval(obstacleSpawnId);
+        collected = 0;
+        seconds = roundSeconds;
+        active = true;
+        $("timer").textContent = seconds;
+        $("collect-message").classList.remove("show");
+        updateCanBonus();
+        updateCan();
+        addDrop();
+        spawnId = setInterval(addDrop, 850);
+        obstacleSpawnId = setInterval(addObstacle, 3200);
+        timerId = setInterval(() => {
+          seconds -= 1;
+          $("timer").textContent = seconds;
+          if (seconds <= 0) finishCollect(false);
+        }, 1000);
+      }
+
+      function tileShape(type, orientation) {
+        if (type === "straight") return orientation % 2 === 0 ? ["E", "W"] : ["N", "S"];
+        return [["W", "N"], ["N", "E"], ["E", "S"], ["S", "W"]][orientation % 4];
+      }
+
+      function generatePath() {
+        const size = boardSize;
+        const startRow = Math.floor(size / 2);
+        const finishCol = size - 1;
+        let targetMoves = Math.min(size * 2 + 2, size - 1 + currentLevel * 2);
+        const route = [[startRow, 0]];
+        const visited = new Set([`${startRow},0`]);
+        let visitedNodes = 0;
+
+        function search(row, col) {
+          visitedNodes += 1;
+          if (visitedNodes > 30000) return false;
+          const movesUsed = route.length - 1;
+          if (row === startRow && col === finishCol) return movesUsed === targetMoves;
+          if (movesUsed >= targetMoves) return false;
+
+          const remaining = targetMoves - movesUsed;
+          const nextSteps = Object.entries(directions)
+            .map(([direction, [dx, dy]]) => ({ direction, row: row + dy, col: col + dx }))
+            .filter(({ row: nextRow, col: nextCol }) =>
+              nextRow >= 0 && nextRow < size && nextCol >= 0 && nextCol < size
+              && !visited.has(`${nextRow},${nextCol}`))
+            .filter(({ row: nextRow, col: nextCol }) => {
+              const distance = Math.abs(startRow - nextRow) + Math.abs(finishCol - nextCol);
+              return distance <= remaining - 1 && (remaining - 1 - distance) % 2 === 0;
+            })
+            .sort(() => Math.random() - 0.5);
+
+          for (const next of nextSteps) {
+            const key = `${next.row},${next.col}`;
+            visited.add(key);
+            route.push([next.row, next.col]);
+            if (search(next.row, next.col)) return true;
+            route.pop();
+            visited.delete(key);
+          }
+          return false;
+        }
+
+        while (targetMoves > finishCol) {
+          visitedNodes = 0;
+          if (search(startRow, 0)) return route;
+          targetMoves -= 2;
+          route.splice(1);
+          visited.clear();
+          visited.add(`${startRow},0`);
+        }
+        return route.slice(0, 1).concat(
+          Array.from({ length: finishCol }, (_, col) => [startRow, col + 1])
+        );
+      }
+
+      function svgForTile(tile) {
+        const ends = tileShape(tile.type, tile.orientation);
+        const points = { N: [50, 5], E: [95, 50], S: [50, 95], W: [5, 50] };
+        const center = [50, 50];
+        const segments = ends.map((end) => `M${center[0]} ${center[1]}L${points[end][0]} ${points[end][1]}`).join("");
+        return `<svg viewBox="0 0 100 100" aria-hidden="true"><path class="pipe-base" d="${segments}"/><path class="pipe-water" d="${segments}"/></svg>`;
+      }
+
+      function makePuzzle() {
+        clearTimeout(completionTimeout);
+        completionPending = false;
+        boardSize = Math.min(5 + Math.floor((currentLevel - 1) / 3), 8);
+        board.style.setProperty("--board-size", boardSize);
+        levelPath = generatePath();
+        board.replaceChildren();
+        tiles.clear();
+        moves = 0;
+        $("moves").textContent = moves;
+        const route = new Map();
+        levelPath.forEach(([row, col], index) => {
+          const previous = levelPath[index - 1];
+          const next = levelPath[index + 1];
+          const ends = [];
+          if (previous) {
+            if (previous[0] < row) ends.push("N");
+            if (previous[0] > row) ends.push("S");
+            if (previous[1] < col) ends.push("W");
+            if (previous[1] > col) ends.push("E");
+          } else ends.push("W");
+          if (next) {
+            if (next[0] < row) ends.push("N");
+            if (next[0] > row) ends.push("S");
+            if (next[1] < col) ends.push("W");
+            if (next[1] > col) ends.push("E");
+          } else ends.push("E");
+          const type = ends[0] === reverse[ends[1]] ? "straight" : "elbow";
+          route.set(`${row},${col}`, { type, ends });
+        });
+
+        for (let row = 0; row < boardSize; row += 1) {
+          for (let col = 0; col < boardSize; col += 1) {
+            const key = `${row},${col}`;
+            const solution = route.get(key);
+            if (!solution) {
+              const blank = document.createElement("div");
+              blank.setAttribute("aria-hidden", "true");
+              board.append(blank);
+              continue;
+            }
+            const type = solution.type;
+            const solutionOrientation = type === "straight"
+              ? (solution.ends.includes("E") ? 0 : 1)
+              : [0, 1, 2, 3].find((orientation) =>
+                tileShape(type, orientation).every((end) => solution.ends.includes(end))
+                && solution.ends.every((end) => tileShape(type, orientation).includes(end)));
+            const tile = { row, col, type, orientation: (solutionOrientation + 1 + Math.floor(Math.random() * 3)) % (type === "straight" ? 2 : 4), element: null };
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "pipe-cell";
+            button.setAttribute("aria-label", `${type} pipe, tap to rotate`);
+            button.addEventListener("click", () => {
+              tile.orientation = (tile.orientation + 1) % (tile.type === "straight" ? 2 : 4);
+              moves += 1;
+              $("moves").textContent = moves;
+              renderTile(tile);
+              checkConnection();
+            });
+            tile.element = button;
+            tiles.set(key, tile);
+            board.append(button);
+            renderTile(tile);
+          }
+        }
+        checkConnection();
+      }
+
+      function renderTile(tile) {
+        tile.element.innerHTML = svgForTile(tile);
+        const turns = tile.type === "straight" ? tile.orientation : tile.orientation;
+        tile.element.setAttribute("aria-label", `${tile.type} pipe, orientation ${turns + 1} of ${tile.type === "straight" ? 2 : 4}, tap to rotate`);
+      }
+
+      function connectedPath() {
+        const startRow = Math.floor(boardSize / 2);
+        const start = `${startRow},0`;
+        const startTile = tiles.get(start);
+        if (!tileShape(startTile.type, startTile.orientation).includes("W")) return { reached: new Set(), delivered: false };
+        const reached = new Set([start]);
+        const queue = [start];
+        let delivered = false;
+        while (queue.length) {
+          const current = queue.shift();
+          const tile = tiles.get(current);
+          const [row, col] = current.split(",").map(Number);
+          for (const direction of tileShape(tile.type, tile.orientation)) {
+            const [dx, dy] = directions[direction];
+            const nextRow = row + dy;
+            const nextCol = col + dx;
+            if (nextRow === startRow && nextCol === boardSize && direction === "E") {
+              delivered = true;
+              continue;
+            }
+            const nextKey = `${nextRow},${nextCol}`;
+            const nextTile = tiles.get(nextKey);
+            if (!nextTile || reached.has(nextKey) || !tileShape(nextTile.type, nextTile.orientation).includes(reverse[direction])) continue;
+            reached.add(nextKey);
+            queue.push(nextKey);
+          }
+        }
+        return { reached, delivered };
+      }
+
+      function checkConnection() {
+        const { reached, delivered } = connectedPath();
+        tiles.forEach((tile, key) => {
+          const activeTile = reached.has(key);
+          tile.element.classList.toggle("active", activeTile);
+          tile.element.classList.toggle("solved", activeTile);
+        });
+        if (delivered && !completionPending) {
+          completionPending = true;
+          tiles.forEach((tile) => { tile.element.disabled = true; });
+          completionTimeout = setTimeout(showResult, 550);
+        }
+      }
+
+      function showResult() {
+        if ($("result-screen").classList.contains("show")) return;
+        const completedLevel = currentLevel;
+        totalCans += 1;
+        awardPoints(100, $("score-pill"));
+        currentLevel += 1;
+        saveProgress();
+        $("total-cans").textContent = totalCans;
+        pipeScreen.hidden = true;
+        updateStage("Village supplied", `Level ${completedLevel} complete · Get ready for the next one`);
+        $("result-eyebrow").textContent = `Level ${completedLevel} complete`;
+        $("result-copy").textContent = `That’s ${totalCans} ${totalCans === 1 ? "jerry can" : "jerry cans"} delivered! Keep going to bring water to the next village.`;
+        $("play-again").innerHTML = `Next level <span aria-hidden="true">→</span>`;
+        $("result-screen").classList.add("show");
+        celebrateWin();
+      }
+
+      function beginPipes() {
+        $("collect-message").classList.remove("show");
+        collectScreen.hidden = true;
+        pipeScreen.hidden = false;
+        updateCanBonus();
+        updateStage("Connect the pipes", `Level ${currentLevel} · Deliver your full jerry can`);
+        makePuzzle();
+      }
+
+      $("start-pipes").addEventListener("click", () => {
+        if ($("start-pipes").dataset.action === "retry") {
+          updateStage("Catch the rain", `Level ${currentLevel} · Collect ${target} drops`);
+          startCollect();
+        } else beginPipes();
+      });
+      $("reset-pipes").addEventListener("click", makePuzzle);
+      $("reset-game").addEventListener("click", () => $("reset-dialog").showModal());
+      $("cancel-reset").addEventListener("click", () => $("reset-dialog").close());
+      $("confirm-reset").addEventListener("click", () => {
+        for (const key of ["clarity-cans-filled", "clarity-game-level", "clarity-game-points", "clarity-bonus-level"]) {
+          localStorage.removeItem(key);
+        }
+        location.reload();
+      });
+      $("play-again").addEventListener("click", () => {
+        $("result-screen").classList.remove("show");
+        collectScreen.hidden = false;
+        pipeScreen.hidden = true;
+        bonusClaimed = false;
+        updateStage("Catch the rain", `Level ${currentLevel} · Collect ${target} drops`);
+        startCollect();
+      });
+
+      updateStage("Catch the rain", `Level ${currentLevel} · Collect ${target} drops`);
+      startCollect();
+    })();
+  </script>
+</body>
+</html>
